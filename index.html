@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miko R. Vargas — IT Professional</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/flowbite/2.3.0/flowbite.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            syne: ['Syne', 'sans-serif'],
+            mono: ['DM Mono', 'monospace'],
+            serif: ['Instrument Serif', 'serif'],
+          },
+          colors: {
+            ink: '#0a0a0a',
+            paper: '#f5f0e8',
+            amber: '#e8a427',
+            rust: '#c94a2b',
+            sage: '#3d5a47',
+            mist: '#d4cfc6',
+          },
+          animation: {
+            'slide-up': 'slideUp 0.7s ease forwards',
+            'fade-in': 'fadeIn 0.6s ease forwards',
+            'line-expand': 'lineExpand 0.8s ease forwards',
+          },
+          keyframes: {
+            slideUp: {
+              from: { opacity: '0', transform: 'translateY(40px)' },
+              to:   { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              from: { opacity: '0' },
+              to:   { opacity: '1' },
+            },
+            lineExpand: {
+              from: { width: '0' },
+              to:   { width: '100%' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --ink: #0a0a0a;
+      --paper: #f5f0e8;
+      --amber: #e8a427;
+      --rust: #c94a2b;
+      --sage: #3d5a47;
+      --mist: #d4cfc6;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    #cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--rust);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transition: transform 0.35s ease, width 0.2s, height 0.2s;
+    }
+    body:hover #cursor { transform: scale(1); }
+    a:hover ~ #cursor, button:hover ~ #cursor { transform: scale(2); }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.5;
+    }
+
+    /* Stagger animation helper */
+    .stagger > * {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .stagger.visible > *:nth-child(1) { opacity:1; transform:none; transition-delay:0s; }
+    .stagger.visible > *:nth-child(2) { opacity:1; transform:none; transition-delay:0.1s; }
+    .stagger.visible > *:nth-child(3) { opacity:1; transform:none; transition-delay:0.2s; }
+    .stagger.visible > *:nth-child(4) { opacity:1; transform:none; transition-delay:0.3s; }
+    .stagger.visible > *:nth-child(5) { opacity:1; transform:none; transition-delay:0.4s; }
+    .stagger.visible > *:nth-child(6) { opacity:1; transform:none; transition-delay:0.5s; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Section rule */
+    .section-rule {
+      display: block;
+      height: 1px;
+      background: var(--ink);
+      width: 0;
+      transition: width 1s ease;
+    }
+    .section-rule.visible { width: 100%; }
+
+    /* Nav */
+    nav {
+      mix-blend-mode: multiply;
+    }
+
+    /* Skill badge */
+    .skill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--ink);
+      padding: 6px 14px;
+      font-size: 0.7rem;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: transparent;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+      cursor: default;
+    }
+    .skill-badge:hover {
+      background: var(--ink);
+      color: var(--paper);
+      transform: translateY(-2px);
+    }
+
+    /* Hero marquee */
+    .marquee-track {
+      display: flex;
+      gap: 3rem;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* Timeline */
+    .timeline-item {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 6px;
+      width: 8px; height: 8px;
+      border: 2px solid var(--rust);
+      border-radius: 50%;
+      background: var(--paper);
+    }
+    .timeline-item::after {
+      content: '';
+      position: absolute;
+      left: 3px; top: 14px;
+      width: 1px;
+      height: calc(100% + 1rem);
+      background: var(--mist);
+    }
+    .timeline-item:last-child::after { display: none; }
+
+    /* Big number counter */
+    .big-num {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1;
+      color: var(--amber);
+    }
+
+    /* Diagonal divider */
+    .diagonal {
+      clip-path: polygon(0 8%, 100% 0%, 100% 92%, 0% 100%);
+    }
+
+    /* Hover link */
+    .hover-link {
+      position: relative;
+      display: inline-block;
+    }
+    .hover-link::after {
+      content: '';
+      position: absolute;
+      bottom: -2px; left: 0;
+      width: 0; height: 1px;
+      background: var(--rust);
+      transition: width 0.3s ease;
+    }
+    .hover-link:hover::after { width: 100%; }
+
+    /* Contact card */
+    .contact-card {
+      border: 1px solid var(--mist);
+      padding: 1.25rem 1.5rem;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .contact-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-3px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* Mobile nav */
+    #mobile-menu {
+      display: none;
+    }
+    #mobile-menu.open {
+      display: flex;
+    }
+
+    @media (max-width: 768px) {
+      .diagonal { clip-path: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ═══════════════════════════════ NAV ═══════════════════════════════ -->
+  <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5" style="background: rgba(245,240,232,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(10,10,10,0.08);">
+    <a href="#hero" class="font-syne font-800 text-lg tracking-tight" style="font-weight:800;">MRV<span style="color:var(--rust)">.</span></a>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#about" class="hover-link font-mono text-xs uppercase tracking-widest">About</a>
+      <a href="#skills" class="hover-link font-mono text-xs uppercase tracking-widest">Skills</a>
+      <a href="#education" class="hover-link font-mono text-xs uppercase tracking-widest">Education</a>
+      <a href="#contact" class="font-mono text-xs uppercase tracking-widest px-4 py-2 border border-ink hover:bg-ink hover:text-paper transition-all duration-200">Contact</a>
+    </div>
+    <button id="menu-toggle" class="md:hidden flex flex-col gap-1.5" aria-label="Menu">
+      <span class="w-6 h-px bg-ink block transition-all" id="bar1"></span>
+      <span class="w-4 h-px bg-ink block transition-all" id="bar2"></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-40 flex-col items-center justify-center gap-8 bg-paper" style="top:64px;">
+    <a href="#about" class="font-syne font-700 text-3xl mobile-link">About</a>
+    <a href="#skills" class="font-syne font-700 text-3xl mobile-link">Skills</a>
+    <a href="#education" class="font-syne font-700 text-3xl mobile-link">Education</a>
+    <a href="#contact" class="font-syne font-700 text-3xl mobile-link">Contact</a>
+  </div>
+
+  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
+  <section id="hero" class="min-h-screen flex flex-col justify-end px-6 md:px-16 pb-16 pt-28 relative overflow-hidden">
+
+    <!-- Background grid -->
+    <div class="absolute inset-0 pointer-events-none" style="background-image: linear-gradient(var(--mist) 1px, transparent 1px), linear-gradient(90deg, var(--mist) 1px, transparent 1px); background-size: 60px 60px; opacity: 0.4;"></div>
+
+    <!-- Floating amber accent -->
+    <div class="absolute top-24 right-12 md:right-32 w-48 h-48 rounded-full pointer-events-none" style="background: var(--amber); opacity: 0.15; filter: blur(60px);"></div>
+
+    <!-- Status badge -->
+    <div class="mb-8 flex items-center gap-3 animate-fade-in" style="animation-delay:0.2s; opacity:0; animation-fill-mode:forwards;">
+      <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+      <span class="font-mono text-xs uppercase tracking-widest opacity-60">Available for opportunities</span>
+    </div>
+
+    <!-- Main heading -->
+    <h1 class="font-syne font-800 leading-none mb-6" style="font-size: clamp(3.5rem, 10vw, 9rem); font-weight: 800; opacity:0; animation: slideUp 0.9s 0.3s ease forwards;">
+      Miko R.<br>
+      <span class="font-serif italic" style="font-size: 0.9em; color: var(--rust);">Vargas</span>
+    </h1>
+
+    <!-- Sub-line -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6" style="opacity:0; animation: slideUp 0.9s 0.5s ease forwards;">
+      <p class="font-mono text-sm md:text-base max-w-md leading-relaxed opacity-70">
+        IT Professional — system administration,<br>network infrastructure &amp; full-stack web development.
+      </p>
+      <div class="flex items-center gap-4">
+        <span class="font-mono text-xs uppercase tracking-widest opacity-50">Dasmariñas, Cavite, PH</span>
+        <a href="#contact" class="font-mono text-xs uppercase tracking-widest px-5 py-3 bg-ink text-paper hover:bg-rust transition-all duration-200" style="letter-spacing: 0.12em;">
+          Get in touch →
+        </a>
+      </div>
+    </div>
+
+    <!-- Marquee strip -->
+    <div class="mt-16 overflow-hidden border-t border-b border-mist py-3 -mx-6 md:-mx-16" style="opacity:0; animation: fadeIn 1s 0.8s ease forwards;">
+      <div class="marquee-track font-mono text-xs uppercase tracking-widest opacity-40">
+        <span>PHP</span><span>·</span><span>MySQL</span><span>·</span><span>HTML</span><span>·</span><span>JavaScript</span><span>·</span><span>CSS</span><span>·</span><span>Network Infrastructure</span><span>·</span><span>Microsoft 365</span><span>·</span><span>LEMP Stack</span><span>·</span><span>System Administration</span><span>·</span>
+        <span>PHP</span><span>·</span><span>MySQL</span><span>·</span><span>HTML</span><span>·</span><span>JavaScript</span><span>·</span><span>CSS</span><span>·</span><span>Network Infrastructure</span><span>·</span><span>Microsoft 365</span><span>·</span><span>LEMP Stack</span><span>·</span><span>System Administration</span><span>·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ ABOUT ═══════════════════════════════ -->
+  <section id="about" class="py-28 px-6 md:px-16 relative">
+    <div class="mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest opacity-50">01 — About</span>
+      <span class="section-rule mt-2"></span>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-16 items-start">
+      <div class="reveal">
+        <h2 class="font-syne font-800 leading-tight mb-8" style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight:800;">
+          Detail-oriented<br><span class="font-serif italic" style="color:var(--rust);">problem solver</span><br>& IT enthusiast.
+        </h2>
+        <a href="mailto:mikovargas5@gmail.com" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest border border-ink px-5 py-3 hover:bg-ink hover:text-paper transition-all duration-200">
+          mikovargas5@gmail.com ↗
+        </a>
+      </div>
+
+      <div class="reveal">
+        <p class="font-mono text-sm leading-loose opacity-80 mb-6">
+          A highly motivated IT professional with strong expertise in system administration, technical support, and software/hardware troubleshooting. Skilled in managing IT infrastructure, ensuring optimal system performance, and delivering efficient solutions to technical issues.
+        </p>
+        <p class="font-mono text-sm leading-loose opacity-80 mb-10">
+          Adept at working with cross-functional teams, implementing security best practices, and supporting users with clear and effective communication. Committed to improving operational efficiency and contributing to an organization's overall success through robust and secure IT solutions.
+        </p>
+
+        <!-- Stats row -->
+        <div class="grid grid-cols-3 gap-4 stagger">
+          <div class="text-center py-6 border border-mist hover:border-ink transition-all">
+            <div class="big-num">3+</div>
+            <p class="font-mono text-xs opacity-50 mt-1 uppercase tracking-wider">Years<br>studying IT</p>
+          </div>
+          <div class="text-center py-6 border border-mist hover:border-ink transition-all">
+            <div class="big-num">5+</div>
+            <p class="font-mono text-xs opacity-50 mt-1 uppercase tracking-wider">Core<br>skills</p>
+          </div>
+          <div class="text-center py-6 border border-mist hover:border-ink transition-all">
+            <div class="big-num">∞</div>
+            <p class="font-mono text-xs opacity-50 mt-1 uppercase tracking-wider">Drive to<br>learn</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ SKILLS ═══════════════════════════════ -->
+  <section id="skills" class="py-28 px-6 md:px-16 diagonal" style="background: var(--ink); color: var(--paper);">
+    <div class="mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest opacity-40">02 — Skills</span>
+      <span class="section-rule mt-2" style="background: rgba(245,240,232,0.2);"></span>
+    </div>
+
+    <h2 class="font-syne font-800 mb-16" style="font-size: clamp(2rem, 5vw, 3rem); font-weight:800;" class="reveal">
+      Technical<br><span class="font-serif italic" style="color:var(--amber);">Toolkit</span>
+    </h2>
+
+    <div class="grid md:grid-cols-2 gap-16">
+      <!-- Dev Skills -->
+      <div class="reveal">
+        <p class="font-mono text-xs uppercase tracking-widest mb-6" style="color: var(--amber);">Development</p>
+        <div class="flex flex-wrap gap-3">
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">PHP</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">MySQL</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">HTML5</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">JavaScript</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">CSS3</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">LEMP Stack</span>
+        </div>
+      </div>
+      <!-- IT / Ops Skills -->
+      <div class="reveal">
+        <p class="font-mono text-xs uppercase tracking-widest mb-6" style="color: var(--amber);">IT Operations</p>
+        <div class="flex flex-wrap gap-3">
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">Network Infrastructure</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">Microsoft OS</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">Microsoft 365</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">System Admin</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">Troubleshooting</span>
+          <span class="skill-badge" style="border-color: rgba(245,240,232,0.2); color:var(--paper);">Security Best Practices</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Proficiency bars -->
+    <div class="mt-20 reveal">
+      <p class="font-mono text-xs uppercase tracking-widest mb-8 opacity-40">Proficiency</p>
+      <div class="space-y-6" id="skill-bars">
+        <div class="skill-bar-row">
+          <div class="flex justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-wider">Web Development (HTML/CSS/JS/PHP)</span>
+            <span class="font-mono text-xs opacity-50">85%</span>
+          </div>
+          <div class="h-px w-full" style="background: rgba(245,240,232,0.1);">
+            <div class="h-px skill-fill" style="background: var(--amber); width: 0; transition: width 1.2s ease;" data-w="85%"></div>
+          </div>
+        </div>
+        <div class="skill-bar-row">
+          <div class="flex justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-wider">Network Infrastructure</span>
+            <span class="font-mono text-xs opacity-50">80%</span>
+          </div>
+          <div class="h-px w-full" style="background: rgba(245,240,232,0.1);">
+            <div class="h-px skill-fill" style="background: var(--amber); width: 0; transition: width 1.2s ease;" data-w="80%"></div>
+          </div>
+        </div>
+        <div class="skill-bar-row">
+          <div class="flex justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-wider">System Administration</span>
+            <span class="font-mono text-xs opacity-50">78%</span>
+          </div>
+          <div class="h-px w-full" style="background: rgba(245,240,232,0.1);">
+            <div class="h-px skill-fill" style="background: var(--amber); width: 0; transition: width 1.2s ease;" data-w="78%"></div>
+          </div>
+        </div>
+        <div class="skill-bar-row">
+          <div class="flex justify-between mb-2">
+            <span class="font-mono text-xs uppercase tracking-wider">Microsoft 365 & Windows OS</span>
+            <span class="font-mono text-xs opacity-50">90%</span>
+          </div>
+          <div class="h-px w-full" style="background: rgba(245,240,232,0.1);">
+            <div class="h-px skill-fill" style="background: var(--amber); width: 0; transition: width 1.2s ease;" data-w="90%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ EDUCATION ═══════════════════════════════ -->
+  <section id="education" class="py-28 px-6 md:px-16">
+    <div class="mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest opacity-50">03 — Education</span>
+      <span class="section-rule mt-2"></span>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-16 items-start">
+      <div class="reveal">
+        <h2 class="font-syne font-800 leading-tight" style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight:800;">
+          Academic<br><span class="font-serif italic" style="color:var(--rust);">Journey</span>
+        </h2>
+      </div>
+
+      <div class="space-y-10 stagger">
+        <!-- Item 1 -->
+        <div class="timeline-item">
+          <span class="font-mono text-xs uppercase tracking-widest mb-1 block" style="color:var(--rust);">2022 — Present</span>
+          <h3 class="font-syne font-700 text-lg mb-1" style="font-weight:700;">National College of Science and Technology</h3>
+          <p class="font-mono text-xs opacity-60 uppercase tracking-wider mb-1">Dasmariñas, Cavite</p>
+          <p class="font-mono text-sm opacity-70">Bachelor of Science in Information Technology</p>
+        </div>
+        <!-- Item 2 -->
+        <div class="timeline-item">
+          <span class="font-mono text-xs uppercase tracking-widest mb-1 block opacity-50">Senior High School</span>
+          <h3 class="font-syne font-700 text-lg mb-1" style="font-weight:700;">The First Uniting Christian School</h3>
+          <p class="font-mono text-xs opacity-60 uppercase tracking-wider mb-1">Dasmariñas, Cavite</p>
+          <p class="font-mono text-sm opacity-70">Humanities and Social Sciences</p>
+        </div>
+        <!-- Item 3 -->
+        <div class="timeline-item">
+          <span class="font-mono text-xs uppercase tracking-widest mb-1 block opacity-50">Junior High School</span>
+          <h3 class="font-syne font-700 text-lg mb-1" style="font-weight:700;">St Paul Technological Institute of Cavite</h3>
+          <p class="font-mono text-xs opacity-60 uppercase tracking-wider">Dasmariñas, Cavite</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ REFERENCE ═══════════════════════════════ -->
+  <section class="py-20 px-6 md:px-16" style="background: #f0ebe0;">
+    <div class="mb-10 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest opacity-50">04 — Reference</span>
+      <span class="section-rule mt-2"></span>
+    </div>
+
+    <div class="max-w-sm reveal">
+      <div class="contact-card">
+        <p class="font-mono text-xs uppercase tracking-widest mb-3" style="color: var(--rust);">Professional Reference</p>
+        <h3 class="font-syne font-700 text-xl mb-1" style="font-weight:700;">Carlou Adao</h3>
+        <p class="font-mono text-sm opacity-60">Information Technology Officer I</p>
+        <p class="font-mono text-sm opacity-60">CSDO</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ CONTACT ═══════════════════════════════ -->
+  <section id="contact" class="py-28 px-6 md:px-16 relative overflow-hidden">
+
+    <!-- Background blob -->
+    <div class="absolute bottom-0 right-0 w-96 h-96 pointer-events-none" style="background: var(--rust); opacity:0.06; filter:blur(80px); border-radius:50%;"></div>
+
+    <div class="mb-12 reveal">
+      <span class="font-mono text-xs uppercase tracking-widest opacity-50">05 — Contact</span>
+      <span class="section-rule mt-2"></span>
+    </div>
+
+    <div class="reveal mb-16">
+      <h2 class="font-syne font-800 leading-none" style="font-size: clamp(3rem, 9vw, 7rem); font-weight:800; line-height:0.95;">
+        Let's<br><span class="font-serif italic" style="color:var(--rust);">connect.</span>
+      </h2>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4 max-w-2xl stagger">
+      <!-- Phone -->
+      <a href="tel:09914849888" class="contact-card block">
+        <p class="font-mono text-xs uppercase tracking-widest opacity-40 mb-2">Phone</p>
+        <p class="font-mono text-sm">09914849888</p>
+      </a>
+      <!-- Email -->
+      <a href="mailto:mikovargas5@gmail.com" class="contact-card block">
+        <p class="font-mono text-xs uppercase tracking-widest opacity-40 mb-2">Email</p>
+        <p class="font-mono text-sm">mikovargas5@gmail.com</p>
+      </a>
+      <!-- Location -->
+      <div class="contact-card">
+        <p class="font-mono text-xs uppercase tracking-widest opacity-40 mb-2">Location</p>
+        <p class="font-mono text-sm">Dasmariñas City, Cavite</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+  <footer class="px-6 md:px-16 py-8 border-t border-mist flex flex-col md:flex-row items-center justify-between gap-4">
+    <span class="font-mono text-xs opacity-30 uppercase tracking-widest">© 2025 Miko R. Vargas</span>
+    <span class="font-mono text-xs opacity-30 uppercase tracking-widest">IT Professional — Dasmariñas, PH</span>
+  </footer>
+
+  <!-- ═══════════════════════════════ JS ═══════════════════════════════ -->
+  <script>
+    // ── Custom cursor ──
+    const cur = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+    function animateCursor() {
+      cur.style.left = mx - 6 + 'px';
+      cur.style.top  = my - 6 + 'px';
+      rx += (mx - rx) * 0.15;
+      ry += (my - ry) * 0.15;
+      ring.style.left = rx - 18 + 'px';
+      ring.style.top  = ry - 18 + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cur.style.transform = 'scale(2.5)';
+        ring.style.width = ring.style.height = '60px';
+        ring.style.left = rx - 30 + 'px';
+        ring.style.top  = ry - 30 + 'px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cur.style.transform = 'scale(1)';
+        ring.style.width = ring.style.height = '36px';
+      });
+    });
+
+    // ── Mobile menu ──
+    const toggle = document.getElementById('menu-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const bar1 = document.getElementById('bar1');
+    const bar2 = document.getElementById('bar2');
+    let menuOpen = false;
+    toggle.addEventListener('click', () => {
+      menuOpen = !menuOpen;
+      mobileMenu.classList.toggle('open', menuOpen);
+      bar1.style.transform = menuOpen ? 'rotate(45deg) translate(4px, 4px)' : '';
+      bar2.style.transform = menuOpen ? 'rotate(-45deg) translate(2px, -2px)' : '';
+      bar2.style.width = menuOpen ? '24px' : '';
+    });
+    document.querySelectorAll('.mobile-link').forEach(l => {
+      l.addEventListener('click', () => {
+        menuOpen = false;
+        mobileMenu.classList.remove('open');
+        bar1.style.transform = bar2.style.transform = '';
+        bar2.style.width = '';
+      });
+    });
+
+    // ── Intersection observer ──
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // Skill bars
+          if (e.target.id === 'skill-bars' || e.target.closest('#skill-bars')) {
+            document.querySelectorAll('.skill-fill').forEach(bar => {
+              bar.style.width = bar.dataset.w;
+            });
+          }
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal, .stagger, .section-rule').forEach(el => io.observe(el));
+    io.observe(document.getElementById('skill-bars'));
+
+    // ── Parallax hero elements (subtle) ──
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const hero = document.querySelector('#hero h1');
+      if (hero) hero.style.transform = `translateY(${y * 0.12}px)`;
+    });
+  </script>
+</body>
+</html>
